@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Kiren Frutiger Aero OS</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  body {
+    min-height: 100vh;
+    background: linear-gradient(145deg, #0077be 0%, #00b4d8 35%, #48cae4 65%, #52b788 100%);
+    color: #082f49;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 14px;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* PARLAK BALONCUK VE SU EFEKTLERİ */
+  .bubble {
+    position: fixed;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.9), rgba(255,255,255,0.15) 60%, transparent 75%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .b1 { width: 240px; height: 240px; top: -50px; left: -50px; }
+  .b2 { width: 180px; height: 180px; bottom: 60px; right: -40px; }
+
+  /* ÜST DURUM ÇUBUĞU (AERO GLASS) */
+  .top-glass {
+    position: relative;
+    z-index: 2;
+    background: linear-gradient(180deg, rgba(255,255,255,0.85) 0%, rgba(224,242,254,0.75) 100%);
+    backdrop-filter: blur(14px);
+    border: 1.5px solid #ffffff;
+    border-radius: 18px;
+    padding: 10px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 6px 20px rgba(0, 70, 120, 0.25);
+    font-weight: 800;
+    font-size: 13px;
+  }
+
+  /* ANA MASAÜSTÜ ALANI */
+  .desktop {
+    position: relative;
+    z-index: 2;
+    margin: 14px 0;
+    background: linear-gradient(180deg, rgba(255,255,255,0.82) 0%, rgba(240,249,255,0.78) 100%);
+    backdrop-filter: blur(18px);
+    border: 2px solid #ffffff;
+    border-radius: 26px;
+    padding: 18px;
+    box-shadow: 0 15px 40px rgba(0, 60, 110, 0.3), inset 0 2px 4px #ffffff;
+    text-align: center;
+  }
+
+  .aero-orb {
+    width: 76px;
+    height: 76px;
+    margin: 0 auto 10px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #bbf7d0, #0ea5e9 55%, #1d4ed8 100%);
+    border: 2.5px solid #ffffff;
+    box-shadow: 0 8px 20px rgba(2, 132, 199, 0.45), inset 0 4px 8px rgba(255,255,255,0.9);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 34px;
+  }
+
+  h1 { font-size: 20px; font-weight: 900; color: #0c4a6e; margin-bottom: 4px; }
+  p.sub { font-size: 12px; color: #0369a1; margin-bottom: 14px; font-weight: 600; }
+
+  /* İZİN İSTEME BUTONU */
+  .perm-btn {
+    width: 100%;
+    padding: 14px;
+    border-radius: 16px;
+    border: 1.5px solid #ffffff;
+    background: linear-gradient(180deg, #6ee7b7 0%, #10b981 50%, #059669 51%, #10b981 100%);
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 800;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.35);
+    box-shadow: 0 6px 18px rgba(16, 185, 129, 0.4);
+    cursor: pointer;
+    margin-bottom: 14px;
+  }
+
+  /* CAM İKON IZGARASI */
+  .app-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .app-icon {
+    background: linear-gradient(180deg, rgba(255,255,255,0.95) 0%, rgba(186,230,253,0.85) 100%);
+    border: 1.5px solid #ffffff;
+    border-radius: 18px;
+    padding: 12px 6px;
+    text-align: center;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(2, 132, 199, 0.2);
+    transition: transform 0.15s;
+  }
+  .app-icon:active { transform: scale(0.93); }
+  .app-icon .emoji { font-size: 26px; display: block; margin-bottom: 4px; }
+  .app-icon span { font-size: 11px; font-weight: 800; color: #0c4a6e; }
+
+  /* DURUM VE İZİN EKRANI */
+  .status-panel {
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid #7dd3fc;
+    border-radius: 14px;
+    padding: 10px;
+    font-size: 11.5px;
+    color: #0369a1;
+    font-weight: 700;
+    text-align: left;
+  }
+
+  /* ALT TASKBAR (WINDOWS VISTA / 7 AERO GÖREV ÇUBUĞU) */
+  .taskbar {
+    position: relative;
+    z-index: 2;
+    background: linear-gradient(180deg, rgba(56, 189, 248, 0.85) 0%, rgba(2, 132, 199, 0.92) 50%, rgba(3, 105, 161, 0.95) 100%);
+    border: 1.5px solid rgba(255,255,255,0.85);
+    border-radius: 20px;
+    padding: 8px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #fff;
+    box-shadow: 0 8px 25px rgba(0, 40, 80, 0.4);
+  }
+  .start-orb {
+    background: radial-gradient(circle at 35% 30%, #a7f3d0, #10b981 60%, #047857 100%);
+    border: 2px solid #fff;
+    border-radius: 99px;
+    padding: 6px 14px;
+    font-weight: 900;
+    font-size: 13px;
+    color: #fff;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.4);
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<div class="bubble b1"></div>
+<div class="bubble b2"></div>
+
+<div class="top-glass">
+  <span>💧 Kiren Aero OS</span>
+  <span id="battInfo">🔋 %100</span>
+</div>
+
+<div class="desktop">
+  <div class="aero-orb">🌐</div>
+  <h1>Frutiger Aero Başlatıcı</h1>
+  <p class="sub">Gerçek Cihaz İzinleri & Parlak Cam Arayüz</p>
+
+  <button class="perm-btn" id="permBtn" onclick="requestRealPermissions()">
+    🔓 Telefon İzinlerini Ver (Bildirim + Konum + Tam Ekran)
+  </button>
+
+  <div class="app-grid">
+    <div class="app-icon" onclick="openShortcut('https://youtube.com', 'YouTube Aero')">
+      <span class="emoji">🎬</span>
+      <span>YouTube</span>
+    </div>
+    <div class="app-icon" onclick="openShortcut('https://google.com', 'Aero Tarayıcı')">
+      <span class="emoji">🌐</span>
+      <span>İnternet</span>
+    </div>
+    <div class="app-icon" onclick="testSpeed()">
+      <span class="emoji">🚀</span>
+      <span>Hız Testi</span>
+    </div>
+    <div class="app-icon" onclick="changeAeroTheme()">
+      <span class="emoji">🎨</span>
+      <span>Cam Rengi</span>
+    </div>
+    <div class="app-icon" onclick="sendAeroNotify('Kiren Aero Bildirimi 💧', 'Frutiger Aero sistemi başarıyla çalışıyor!')">
+      <span class="emoji">🔔</span>
+      <span>Bildirim At</span>
+    </div>
+    <div class="app-icon" onclick="goFullScreen()">
+      <span class="emoji">🖥️</span>
+      <span>Tam Ekran</span>
+    </div>
+  </div>
+
+  <div class="status-panel" id="logPanel">
+    Durum: İzin bekleniyor. Yukarıdaki yeşil butona dokunarak telefon izinlerini açın.
+  </div>
+</div>
+
+<div class="taskbar">
+  <button class="start-orb" onclick="goFullScreen()">❖ Başlat</button>
+  <span style="font-size:12px; font-weight:700;">Aero Glass v3.0</span>
+  <span id="clock" style="font-size:13px; font-weight:800;">12:00</span>
+</div>
+
+<script>
+  // GERÇEK TARAYICI VE TELEFON İZİNLERİNİ İSTEME
+  function requestRealPermissions() {
+    const log = document.getElementById('logPanel');
+    let statusList = [];
+
+    // 1. Tam Ekran İzni (Gerçek Masaüstü Görünümü İçin)
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen().catch(() => {});
+    }
+
+    // 2. Bildirim İzni İsteme
+    if ("Notification" in window) {
+      Notification.requestPermission().then(perm => {
+        statusList.push("Bildirim: " + perm);
+        log.innerText = "İzin Durumu -> " + statusList.join(" | ");
+        if (perm === "granted") {
+          new Notification("Kiren Frutiger Aero", { body: "Sistem izinleri başarıyla aktif edildi!" });
+        }
+      });
+    }
+
+    // 3. Konum / Wi-Fi Ağ İzni İsteme
+    if ("geolocation" in navigator) {
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          statusList.push("Konum/Ağ: Aktif ✔");
+          log.innerText = "İzin Durumu -> " + statusList.join(" | ");
+        },
+        err => {
+          statusList.push("Konum: Kısıtlı");
+          log.innerText = "İzin Durumu -> " + statusList.join(" | ");
+        }
+      );
+    }
+
+    // 4. Pil Durumu Okuma
+    if ("getBattery" in navigator) {
+      navigator.getBattery().then(batt => {
+        document.getElementById('battInfo').innerText = "🔋 %" + Math.round(batt.level * 100);
+      });
+    }
+
+    document.getElementById('permBtn').innerText = "✅ Frutiger Aero İzinleri İşlendi";
+  }
+
+  function sendAeroNotify(title, msg) {
+    document.getElementById('logPanel').innerText = title + " • " + msg;
+    if ("Notification" in window && Notification.permission === "granted") {
+      new Notification(title, { body: msg });
+    }
+  }
+
+  let themeIdx = 0;
+  const themes = [
+    "linear-gradient(145deg, #0077be 0%, #00b4d8 35%, #48cae4 65%, #52b788 100%)",
+    "linear-gradient(145deg, #0284c7 0%, #38bdf8 40%, #a7f3d0 80%, #34d399 100%)",
+    "linear-gradient(145deg, #1d4ed8 0%, #06b6d4 50%, #10b981 100%)"
+  ];
+  function changeAeroTheme() {
+    themeIdx = (themeIdx + 1) % themes.length;
+    document.body.style.background = themes[themeIdx];
+    document.getElementById('logPanel').innerText = "🎨 Frutiger Aero cam teması değiştirildi!";
+  }
+
+  async function testSpeed() {
+    const log = document.getElementById('logPanel');
+    log.innerText = "🚀 İnternet hızı ölçülüyor...";
+    const t0 = performance.now();
+    try {
+      const res = await fetch("https://cloudflare.com" + Date.now(), { cache: "no-store" });
+      const blob = await res.blob();
+      const sec = (performance.now() - t0) / 1000;
+      const mbps = ((blob.size * 8) / sec / 1000000).toFixed(1);
+      log.innerText = "✅ Bağlantı Hızı: " + mbps + " Mbps (Aero Optimize)";
+    } catch (e) {
+      log.innerText = "⚠️ Çevrimdışı mod aktif.";
+    }
+  }
+
+  function openShortcut(url, name) {
+    document.getElementById('logPanel').innerText = name + " açılıyor...";
+    window.open(url, '_blank');
+  }
+
+  function goFullScreen() {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen().catch(() => {});
+    } else {
+      document.exitFullscreen().catch(() => {});
+    }
+  }
+
+  setInterval(() => {
+    const d = new Date();
+    document.getElementById('clock').innerText =
+      String(d.getHours()).padStart(2,'0') + ":" + String(d.getMinutes()).padStart(2,'0');
+  }, 1000);
+</script>
+</body>
+</html>
